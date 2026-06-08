@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Python & OOP Quiz App</title>
+<style>
+  /* ===== RESET & ROOT ===== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:        #0d1117;
+    --surface:   #161b22;
+    --surface2:  #21262d;
+    --border:    #30363d;
+    --accent:    #58a6ff;
+    --accent2:   #3fb950;
+    --danger:    #f85149;
+    --warning:   #e3b341;
+    --text:      #e6edf3;
+    --text-muted:#8b949e;
+    --radius:    12px;
+    --shadow:    0 8px 32px rgba(0,0,0,.5);
+  }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+  }
+
+  /* ===== PAGES ===== */
+  .page { display: none; width: 100%; min-height: 100vh; }
+  .page.active { display: flex; align-items: center; justify-content: center; }
+
+  /* ===== CARD ===== */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2.5rem;
+    width: 100%;
+    max-width: 460px;
+    box-shadow: var(--shadow);
+  }
+  .card-wide { max-width: 780px; }
+  .card-full { max-width: 980px; }
+
+  /* ===== LOGO / BRAND ===== */
+  .brand {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+  .brand-icon {
+    font-size: 3rem;
+    display: block;
+    margin-bottom: .5rem;
+  }
+  .brand h1 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: .5px;
+  }
+  .brand p { color: var(--text-muted); font-size: .9rem; margin-top: .3rem; }
+
+  /* ===== FORM ===== */
+  .form-group { margin-bottom: 1.25rem; }
+  label {
+    display: block;
+    font-size: .85rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: .4rem;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+  }
+  input[type="text"], input[type="email"], input[type="password"] {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: .7rem 1rem;
+    border-radius: 8px;
+    font-size: .95rem;
+    outline: none;
+    transition: border-color .2s;
+  }
+  input:focus { border-color: var(--accent); }
+
+  /* ===== BUTTONS ===== */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    padding: .75rem 1.5rem;
+    border-radius: 8px;
+    font-size: .95rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: opacity .2s, transform .1s;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn:hover { opacity: .88; }
+  .btn-primary { background: var(--accent); color: #0d1117; width: 100%; }
+  .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-success { background: var(--accent2); color: #0d1117; }
+  .btn-danger  { background: var(--danger);  color: #fff; }
+  .btn-sm { padding: .45rem 1rem; font-size: .85rem; }
+
+  /* ===== LINK BUTTON ===== */
+  .link-btn {
+    background: none; border: none; color: var(--accent);
+    cursor: pointer; font-size: .9rem; text-decoration: underline;
+  }
+
+  /* ===== DIVIDER ===== */
+  .divider {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: .85rem;
+    margin: 1.2rem 0;
+    position: relative;
+  }
+  .divider::before, .divider::after {
+    content:''; position:absolute; top:50%; width:42%; height:1px;
+    background: var(--border);
+  }
+  .divider::before { left:0; }
+  .divider::after  { right:0; }
+
+  /* ===== ALERT ===== */
+  .alert {
+    padding: .75rem 1rem;
+    border-radius: 8px;
+    font-size: .9rem;
+    margin-bottom: 1rem;
+    display: none;
+  }
+  .alert.show { display: block; }
+  .alert-error  { background: rgba(248,81,73,.15); border:1px solid var(--danger); color:#ff8b87; }
+  .alert-success{ background: rgba(63,185,80,.15); border:1px solid var(--accent2); color:#7fda8b; }
+
+  /* ===== QUIZ HEADER ===== */
+  .quiz-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+    gap: .75rem;
+  }
+  .quiz-meta { display: flex; align-items: center; gap: 1.2rem; }
+
+  /* ===== TIMER ===== */
+  .timer-wrap {
+    display: flex; align-items: center; gap: .5rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: .5rem 1rem;
+    border-radius: 8px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    font-family: monospace;
+  }
+  .timer-wrap.danger { border-color: var(--danger); color: var(--danger); animation: pulse .8s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+
+  /* ===== PROGRESS ===== */
+  .progress-bar-wrap {
+    background: var(--surface2);
+    border-radius: 99px;
+    height: 6px;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), #79c0ff);
+    border-radius: 99px;
+    transition: width .4s ease;
+  }
+
+  /* ===== QUESTION CARD ===== */
+  .q-number {
+    font-size: .8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--accent);
+    margin-bottom: .5rem;
+  }
+  .q-category-badge {
+    display: inline-block;
+    font-size: .75rem;
+    padding: .2rem .6rem;
+    border-radius: 99px;
+    margin-bottom: 1rem;
+    font-weight: 600;
+  }
+  .cat-fundamentals { background: rgba(88,166,255,.15); color: var(--accent); border: 1px solid rgba(88,166,255,.3); }
+  .cat-oop          { background: rgba(63,185,80,.15);  color: var(--accent2); border: 1px solid rgba(63,185,80,.3); }
+  .q-text {
+    font-size: 1.15rem;
+    font-weight: 600;
+    line-height: 1.5;
+    margin-bottom: 1.5rem;
+    color: var(--text);
+  }
+  .q-text code {
+    background: var(--surface2);
+    padding: .1rem .4rem;
+    border-radius: 4px;
+    font-family: 'Courier New', monospace;
+    font-size: 1rem;
+    color: #79c0ff;
+  }
+
+  /* ===== OPTIONS ===== */
+  .options { display: flex; flex-direction: column; gap: .75rem; }
+  .option {
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: .9rem 1.2rem;
+    cursor: pointer;
+    font-size: .95rem;
+    display: flex;
+    align-items: center;
+    gap: .9rem;
+    transition: border-color .2s, background .2s;
+    user-select: none;
+  }
+  .option:hover:not(.locked) { border-color: var(--accent); background: rgba(88,166,255,.07); }
+  .option.selected { border-color: var(--accent); background: rgba(88,166,255,.12); }
+  .option.correct  { border-color: var(--accent2) !important; background: rgba(63,185,80,.12) !important; }
+  .option.incorrect{ border-color: var(--danger)  !important; background: rgba(248,81,73,.12) !important; }
+  .option.locked   { cursor: default; }
+  .opt-letter {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: .8rem; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .option.selected  .opt-letter { background: var(--accent);  color:#0d1117; border-color:var(--accent); }
+  .option.correct   .opt-letter { background: var(--accent2); color:#0d1117; border-color:var(--accent2); }
+  .option.incorrect .opt-letter { background: var(--danger);  color:#fff;    border-color:var(--danger); }
+
+  /* ===== EXPLANATION ===== */
+  .explanation {
+    margin-top: 1.2rem;
+    padding: .9rem 1.1rem;
+    border-radius: 8px;
+    font-size: .9rem;
+    line-height: 1.55;
+    background: rgba(88,166,255,.07);
+    border-left: 3px solid var(--accent);
+    color: var(--text-muted);
+    display: none;
+  }
+  .explanation.show { display: block; }
+  .explanation strong { color: var(--text); }
+
+  /* ===== NAV BUTTONS ===== */
+  .quiz-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1.75rem;
+    gap: 1rem;
+  }
+  .q-counter { color: var(--text-muted); font-size: .9rem; }
+
+  /* ===== RESULTS ===== */
+  .score-circle {
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    margin: 0 auto 1.5rem;
+    font-weight: 700;
+    position: relative;
+  }
+  .score-circle svg { position: absolute; top:0; left:0; transform: rotate(-90deg); }
+  .score-number { font-size: 2.2rem; line-height:1; position:relative; z-index:1; }
+  .score-label  { font-size: .75rem; color: var(--text-muted); position:relative; z-index:1; }
+
+  .result-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .stat-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem;
+    text-align: center;
+  }
+  .stat-box .stat-val { font-size: 1.6rem; font-weight: 700; }
+  .stat-box .stat-lbl { font-size: .78rem; color: var(--text-muted); margin-top: .2rem; }
+  .stat-correct  .stat-val { color: var(--accent2); }
+  .stat-wrong    .stat-val { color: var(--danger);  }
+  .stat-skipped  .stat-val { color: var(--warning); }
+
+  .grade-badge {
+    text-align: center;
+    font-size: 1.1rem;
+    font-weight: 700;
+    padding: .6rem;
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+  }
+
+  /* ===== DASHBOARD ===== */
+  .dash-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.75rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .dash-header h2 { font-size: 1.4rem; }
+  .dash-user { display: flex; align-items: center; gap: .75rem; }
+  .avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), #3fb950);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 1rem; color: #0d1117;
+    flex-shrink: 0;
+  }
+  .dash-user-name { font-weight: 600; font-size: .95rem; }
+  .dash-user-email{ font-size: .8rem; color: var(--text-muted); }
+
+  .dash-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+  }
+  .dash-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.2rem;
+  }
+  .dash-card .dc-icon { font-size: 1.6rem; margin-bottom: .5rem; }
+  .dash-card .dc-val  { font-size: 1.8rem; font-weight: 700; }
+  .dash-card .dc-lbl  { font-size: .8rem; color: var(--text-muted); }
+
+  /* ===== TABLE ===== */
+  .history-table {
+    width: 100%; border-collapse: collapse;
+    font-size: .9rem;
+  }
+  .history-table th {
+    text-align: left;
+    color: var(--text-muted);
+    font-size: .78rem;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    padding: .6rem 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .history-table td {
+    padding: .75rem 1rem;
+    border-bottom: 1px solid rgba(48,54,61,.5);
+  }
+  .history-table tr:last-child td { border-bottom: none; }
+  .history-table tr:hover td { background: rgba(255,255,255,.02); }
+  .badge {
+    display: inline-block;
+    padding: .2rem .6rem;
+    border-radius: 99px;
+    font-size: .75rem;
+    font-weight: 700;
+  }
+  .badge-a  { background: rgba(63,185,80,.2);  color: var(--accent2); }
+  .badge-b  { background: rgba(88,166,255,.2); color: var(--accent); }
+  .badge-c  { background: rgba(227,179,65,.2); color: var(--warning); }
+  .badge-f  { background: rgba(248,81,73,.2);  color: var(--danger); }
+
+  .empty-state {
+    text-align: center;
+    padding: 2.5rem 1rem;
+    color: var(--text-muted);
+  }
+  .empty-state .es-icon { font-size: 3rem; margin-bottom: .75rem; }
+
+  /* ===== RESPONSIVE ===== */
+  @media(max-width:600px){
+    .card { padding: 1.75rem 1.25rem; }
+    .result-stats { grid-template-columns: 1fr 1fr; }
+    .quiz-header { flex-direction: column; align-items: flex-start; }
+  }
+
+  /* ===== SCROLLBAR ===== */
+  ::-webkit-scrollbar { width:6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius:3px; }
+
+  /* ===== LOADER ===== */
+  .page-loader {
+    position:fixed; inset:0;
+    background: var(--bg);
+    display:flex; align-items:center; justify-content:center;
+    z-index:9999;
+    flex-direction:column; gap:1rem;
+  }
+  .spinner {
+    width:40px; height:40px;
+    border:3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius:50%;
+    animation: spin .7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ===== TOOLTIP ===== */
+  .tooltip-wrap { position:relative; }
+  .tooltip-wrap .tt {
+    visibility:hidden; opacity:0;
+    background:#2d333b; color:var(--text); font-size:.78rem;
+    padding:.3rem .6rem; border-radius:4px;
+    position:absolute; bottom:110%; left:50%; transform:translateX(-50%);
+    white-space:nowrap; pointer-events:none;
+    transition:opacity .2s;
+  }
+  .tooltip-wrap:hover .tt { visibility:visible; opacity:1; }
+</style>
+</head>
+<body>
+
+<!-- ========== LOADER ========== -->
+<div class="page-loader" id="loader">
+  <div class="spinner"></div>
+  <span style="color:var(--text-muted);font-size:.9rem">Loading…</span>
+</div>
+
+<!-- ========== LOGIN PAGE ========== -->
+<div class="page" id="page-login">
+  <div class="card">
+    <div class="brand">
+      <span class="brand-icon">🐍</span>
+      <h1>PyQuiz Pro</h1>
+      <p>Python & OOP Mastery Challenge</p>
+    </div>
+    <div class="alert alert-error" id="login-error"></div>
+    <div class="form-group">
+      <label>Email Address</label>
+      <input type="email" id="login-email" placeholder="you@example.com" />
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="login-password" placeholder="Enter your password" />
+    </div>
+    <button class="btn btn-primary" onclick="doLogin()">Sign In &rarr;</button>
+    <div class="divider">or</div>
+    <p style="text-align:center;color:var(--text-muted);font-size:.9rem">
+      Don't have an account?
+      <button class="link-btn" onclick="showPage('page-register')">Create one</button>
+    </p>
+  </div>
+</div>
+
+<!-- ========== REGISTER PAGE ========== -->
+<div class="page" id="page-register">
+  <div class="card">
+    <div class="brand">
+      <span class="brand-icon">🐍</span>
+      <h1>Create Account</h1>
+      <p>Join PyQuiz Pro today</p>
+    </div>
+    <div class="alert alert-error"   id="reg-error"></div>
+    <div class="alert alert-success" id="reg-success"></div>
+    <div class="form-group">
+      <label>Full Name</label>
+      <input type="text" id="reg-name" placeholder="John Doe" />
+    </div>
+    <div class="form-group">
+      <label>Email Address</label>
+      <input type="email" id="reg-email" placeholder="you@example.com" />
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="reg-password" placeholder="Min. 6 characters" />
+    </div>
+    <div class="form-group">
+      <label>Confirm Password</label>
+      <input type="password" id="reg-confirm" placeholder="Repeat password" />
+    </div>
+    <button class="btn btn-primary" onclick="doRegister()">Create Account</button>
+    <div class="divider">or</div>
+    <p style="text-align:center;color:var(--text-muted);font-size:.9rem">
+      Already have an account?
+      <button class="link-btn" onclick="showPage('page-login')">Sign in</button>
+    </p>
+  </div>
+</div>
+
+<!-- ========== DASHBOARD PAGE ========== -->
+<div class="page" id="page-dashboard" style="align-items:flex-start;padding:2rem 1rem;">
+  <div class="card card-full" style="margin:0 auto;max-width:900px;">
+    <div class="dash-header">
+      <div>
+        <h2>📊 Dashboard</h2>
+        <p style="color:var(--text-muted);font-size:.85rem;margin-top:.2rem">Track your Python mastery progress</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:1rem;">
+        <div class="dash-user">
+          <div class="avatar" id="dash-avatar">?</div>
+          <div>
+            <div class="dash-user-name" id="dash-name">—</div>
+            <div class="dash-user-email" id="dash-email">—</div>
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="doLogout()">Logout</button>
+      </div>
+    </div>
+
+    <!-- stats -->
+    <div class="dash-cards" id="dash-stats">
+      <div class="dash-card">
+        <div class="dc-icon">🎯</div>
+        <div class="dc-val" id="ds-attempts">0</div>
+        <div class="dc-lbl">Attempts</div>
+      </div>
+      <div class="dash-card">
+        <div class="dc-icon">🏆</div>
+        <div class="dc-val" id="ds-best">—</div>
+        <div class="dc-lbl">Best Score</div>
+      </div>
+      <div class="dash-card">
+        <div class="dc-icon">📈</div>
+        <div class="dc-val" id="ds-avg">—</div>
+        <div class="dc-lbl">Avg. Score</div>
+      </div>
+      <div class="dash-card">
+        <div class="dc-icon">✅</div>
+        <div class="dc-val" id="ds-best-correct">—</div>
+        <div class="dc-lbl">Best Correct</div>
+      </div>
+    </div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
+      <h3 style="font-size:1rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;font-size:.85rem;">Attempt History</h3>
+      <button class="btn btn-primary btn-sm" onclick="startQuiz()">▶ Start New Quiz</button>
+    </div>
+
+    <div id="history-wrap">
+      <div class="empty-state" id="no-history">
+        <div class="es-icon">📋</div>
+        <p>No attempts yet. Take your first quiz!</p>
+      </div>
+      <table class="history-table" id="history-table" style="display:none;">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Date &amp; Time</th>
+            <th>Score</th>
+            <th>Correct</th>
+            <th>Wrong</th>
+            <th>Skipped</th>
+            <th>Time Used</th>
+            <th>Grade</th>
+          </tr>
+        </thead>
+        <tbody id="history-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ========== QUIZ PAGE ========== -->
+<div class="page" id="page-quiz" style="align-items:flex-start;padding:2rem 1rem;">
+  <div class="card card-wide" style="margin:0 auto;">
+    <div class="quiz-header">
+      <div class="quiz-meta">
+        <span style="font-weight:700;font-size:1rem;">🐍 PyQuiz Pro</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:.75rem;">
+        <div class="timer-wrap" id="timer-box">
+          ⏱ <span id="timer-display">45:00</span>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="confirmExit()">✕ Exit</button>
+      </div>
+    </div>
+
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="q-progress" style="width:0%"></div>
+    </div>
+
+    <div id="q-number" class="q-number">Question 1 of 30</div>
+    <span id="q-category-badge" class="q-category-badge cat-fundamentals">Python Fundamentals</span>
+    <div id="q-text" class="q-text">Loading…</div>
+    <div class="options" id="q-options"></div>
+    <div class="explanation" id="q-explanation"></div>
+
+    <div class="quiz-nav">
+      <button class="btn btn-secondary" id="btn-prev" onclick="prevQuestion()">← Previous</button>
+      <span class="q-counter" id="q-counter">1 / 30</span>
+      <button class="btn btn-primary" id="btn-next" onclick="nextQuestion()">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== RESULTS PAGE ========== -->
+<div class="page" id="page-results">
+  <div class="card card-wide" style="margin:0 auto;">
+    <div class="brand" style="margin-bottom:1.25rem;">
+      <span class="brand-icon">🏁</span>
+      <h1>Quiz Complete!</h1>
+    </div>
+
+    <!-- Score circle -->
+    <div style="position:relative;width:140px;height:140px;margin:0 auto 1.5rem;">
+      <svg width="140" height="140" viewBox="0 0 140 140">
+        <circle cx="70" cy="70" r="60" fill="none" stroke="var(--surface2)" stroke-width="10"/>
+        <circle cx="70" cy="70" r="60" fill="none" stroke="var(--accent)" stroke-width="10"
+          stroke-dasharray="376.99" stroke-dashoffset="376.99"
+          stroke-linecap="round" id="score-arc" style="transition:stroke-dashoffset 1s ease"/>
+      </svg>
+      <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+        <span style="font-size:2.2rem;font-weight:700;" id="res-pct">0%</span>
+        <span style="font-size:.75rem;color:var(--text-muted);">SCORE</span>
+      </div>
+    </div>
+
+    <div class="grade-badge" id="res-grade-badge">—</div>
+
+    <div class="result-stats">
+      <div class="stat-box stat-correct">
+        <div class="stat-val" id="res-correct">0</div>
+        <div class="stat-lbl">✅ Correct</div>
+      </div>
+      <div class="stat-box stat-wrong">
+        <div class="stat-val" id="res-wrong">0</div>
+        <div class="stat-lbl">❌ Wrong</div>
+      </div>
+      <div class="stat-box stat-skipped">
+        <div class="stat-val" id="res-skipped">0</div>
+        <div class="stat-lbl">⏭ Skipped</div>
+      </div>
+    </div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:.9rem 1.2rem;margin-bottom:1.5rem;font-size:.9rem;">
+      <span style="color:var(--text-muted);">⏱ Time Used</span>
+      <span id="res-time" style="font-weight:700;font-family:monospace;font-size:1rem;">—</span>
+    </div>
+
+    <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+      <button class="btn btn-primary" style="flex:1;" onclick="startQuiz()">🔄 Retry Quiz</button>
+      <button class="btn btn-secondary" style="flex:1;" onclick="goToDashboard()">📊 Dashboard</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// =====================================================
+//  DATA
+// =====================================================
+const QUESTIONS = [
+  // ── PYTHON FUNDAMENTALS (1-15) ──
+  {
+    id: 1, category: 'fundamentals',
+    text: 'What is the output of <code>type(3.14)</code> in Python?',
+    options: ["&lt;class 'int'&gt;", "&lt;class 'float'&gt;", "&lt;class 'double'&gt;", "&lt;class 'number'&gt;"],
+    answer: 1,
+    explanation: '<strong>float</strong> is Python\'s built-in type for decimal numbers. Python has no separate "double" type — floats are 64-bit by default.'
+  },
+  {
+    id: 2, category: 'fundamentals',
+    text: 'Which of the following is an <em>immutable</em> data type in Python?',
+    options: ['List', 'Dictionary', 'Set', 'Tuple'],
+    answer: 3,
+    explanation: '<strong>Tuples</strong> are immutable — once created, their elements cannot be changed. Lists, sets, and dicts are mutable.'
+  },
+  {
+    id: 3, category: 'fundamentals',
+    text: 'What does the <code>**</code> operator do in Python?',
+    options: ['Multiply two numbers', 'Integer division', 'Exponentiation (power)', 'Bitwise XOR'],
+    answer: 2,
+    explanation: '<strong>**</strong> is Python\'s exponentiation operator. e.g. <code>2 ** 3 = 8</code>.'
+  },
+  {
+    id: 4, category: 'fundamentals',
+    text: 'What is the output of <code>len("Hello")</code>?',
+    options: ['4', '5', '6', 'Error'],
+    answer: 1,
+    explanation: '<strong>len()</strong> returns the number of characters. "Hello" has 5 characters, so the result is 5.'
+  },
+  {
+    id: 5, category: 'fundamentals',
+    text: 'Which keyword is used to define a function in Python?',
+    options: ['func', 'function', 'def', 'lambda'],
+    answer: 2,
+    explanation: '<strong>def</strong> is used to define named functions. <code>lambda</code> creates anonymous functions but is not the standard keyword for function definition.'
+  },
+  {
+    id: 6, category: 'fundamentals',
+    text: 'What does <code>range(1, 10, 2)</code> produce?',
+    options: ['[1, 2, 3, 4, 5, 6, 7, 8, 9]', '[1, 3, 5, 7, 9]', '[2, 4, 6, 8, 10]', '[1, 3, 5, 7]'],
+    answer: 1,
+    explanation: '<strong>range(start, stop, step)</strong> generates numbers from 1 up to (but not including) 10, stepping by 2 → 1, 3, 5, 7, 9.'
+  },
+  {
+    id: 7, category: 'fundamentals',
+    text: 'What is the result of <code>[1,2,3] + [4,5,6]</code>?',
+    options: ['[5, 7, 9]', '[1, 2, 3, 4, 5, 6]', 'Error', '[1, 2, 3][4, 5, 6]'],
+    answer: 1,
+    explanation: 'The <strong>+</strong> operator on lists performs <strong>concatenation</strong>, not element-wise addition. The result is a new list with all elements.'
+  },
+  {
+    id: 8, category: 'fundamentals',
+    text: 'Which built-in function converts a string to an integer?',
+    options: ['str()', 'float()', 'int()', 'num()'],
+    answer: 2,
+    explanation: '<strong>int("42")</strong> converts the string "42" to the integer 42. <code>num()</code> does not exist in Python.'
+  },
+  {
+    id: 9, category: 'fundamentals',
+    text: 'What is a list comprehension equivalent to <code>[x*2 for x in range(5)]</code>?',
+    options: ['[0, 2, 4, 6, 8]', '[2, 4, 6, 8, 10]', '[0, 1, 2, 3, 4]', '[1, 2, 3, 4, 5]'],
+    answer: 0,
+    explanation: '<code>range(5)</code> gives 0–4. Multiplying each by 2 gives <strong>[0, 2, 4, 6, 8]</strong>.'
+  },
+  {
+    id: 10, category: 'fundamentals',
+    text: 'How do you handle an exception in Python?',
+    options: ['try/catch', 'try/except', 'catch/handle', 'error/rescue'],
+    answer: 1,
+    explanation: 'Python uses <strong>try/except</strong> blocks (not try/catch like Java or JavaScript).'
+  },
+  {
+    id: 11, category: 'fundamentals',
+    text: 'What does the <code>*args</code> parameter allow in a function?',
+    options: ['Pass keyword arguments', 'Pass a fixed number of arguments', 'Pass any number of positional arguments', 'Pass default arguments'],
+    answer: 2,
+    explanation: '<strong>*args</strong> collects any number of positional arguments into a tuple, making functions flexible.'
+  },
+  {
+    id: 12, category: 'fundamentals',
+    text: 'What is the output of <code>"Python"[::-1]</code>?',
+    options: ['Python', 'nohtyP', 'Pyt', 'Error'],
+    answer: 1,
+    explanation: 'Slice <code>[::-1]</code> reverses a string. "Python" reversed is <strong>"nohtyP"</strong>.'
+  },
+  {
+    id: 13, category: 'fundamentals',
+    text: 'Which of these creates a <em>dictionary</em> in Python?',
+    options: ['data = [1,2,3]', 'data = (1,2,3)', 'data = {1,2,3}', 'data = {"a":1, "b":2}'],
+    answer: 3,
+    explanation: 'A <strong>dictionary</strong> uses key-value pairs inside curly braces: <code>{"key": value}</code>. <code>{1,2,3}</code> is a set, not a dict.'
+  },
+  {
+    id: 14, category: 'fundamentals',
+    text: 'What does <code>lambda x: x ** 2</code> represent?',
+    options: ['A function that squares x', 'A variable named lambda', 'A class method', 'A decorator'],
+    answer: 0,
+    explanation: '<strong>lambda</strong> creates anonymous functions. <code>lambda x: x**2</code> is a one-line function equivalent to <code>def f(x): return x**2</code>.'
+  },
+  {
+    id: 15, category: 'fundamentals',
+    text: 'What keyword is used to import a specific function from a module?',
+    options: ['import X from Y', 'from Y import X', 'include X in Y', 'require X from Y'],
+    answer: 1,
+    explanation: 'Python syntax is <strong>from module import name</strong>. e.g. <code>from math import sqrt</code>.'
+  },
+
+  // ── PYTHON FUNDAMENTALS continued (16-24) ──
+  {
+    id: 16, category: 'fundamentals',
+    text: 'What is the output of <code>f"Hello, {'World'.lower()}!"</code>?',
+    options: ['Hello, World!', 'Hello, world!', 'hello, world!', 'SyntaxError'],
+    answer: 1,
+    explanation: '<strong>f-strings</strong> evaluate expressions inside <code>{}</code> at runtime. <code>"World".lower()</code> returns <code>"world"</code>, so the result is <strong>"Hello, world!"</strong>.'
+  },
+  {
+    id: 17, category: 'fundamentals',
+    text: 'What does <code>dict.get("key", "default")</code> return when "key" does not exist?',
+    options: ['None', 'KeyError', '"default"', '0'],
+    answer: 2,
+    explanation: '<strong>dict.get(key, default)</strong> safely retrieves a value. If the key is missing it returns the provided default instead of raising a <code>KeyError</code>.'
+  },
+  {
+    id: 18, category: 'fundamentals',
+    text: 'What is the difference between <code>list.append(x)</code> and <code>list.extend(x)</code>?',
+    options: [
+      'No difference — both do the same thing',
+      'append adds x as a single element; extend adds each element of x individually',
+      'extend adds x as a single element; append adds each element',
+      'append only works with numbers'
+    ],
+    answer: 1,
+    explanation: '<strong>append</strong> adds its argument as one item (even if it\'s a list). <strong>extend</strong> iterates over its argument and adds each item separately.'
+  },
+  {
+    id: 19, category: 'fundamentals',
+    text: 'Which block in a <code>try/except/finally</code> statement is <em>always</em> executed?',
+    options: ['try', 'except', 'finally', 'else'],
+    answer: 2,
+    explanation: 'The <strong>finally</strong> block runs regardless of whether an exception was raised or caught — making it ideal for cleanup like closing files or database connections.'
+  },
+  {
+    id: 20, category: 'fundamentals',
+    text: 'What does the <code>global</code> keyword do inside a function?',
+    options: [
+      'Creates a new local variable',
+      'Allows the function to read and modify a variable in the global scope',
+      'Imports a module globally',
+      'Makes the function accessible globally'
+    ],
+    answer: 1,
+    explanation: 'Without <code>global</code>, assignment inside a function creates a local variable. The <strong>global</strong> keyword tells Python to use the variable from the enclosing module scope instead.'
+  },
+  {
+    id: 21, category: 'fundamentals',
+    text: 'What does <code>zip([1,2,3], ["a","b","c"])</code> produce?',
+    options: [
+      '[[1,"a"],[2,"b"],[3,"c"]]',
+      'Pairs: (1,"a"), (2,"b"), (3,"c")',
+      '[1, 2, 3, "a", "b", "c"]',
+      'A dictionary {1:"a", 2:"b", 3:"c"}'
+    ],
+    answer: 1,
+    explanation: '<strong>zip()</strong> lazily pairs elements from multiple iterables into tuples: <code>(1, "a"), (2, "b"), (3, "c")</code>. Wrap with <code>list()</code> to materialise them.'
+  },
+  {
+    id: 22, category: 'fundamentals',
+    text: 'What is the result of <code>"hello world".split()</code>?',
+    options: ['"hello", "world"', '["hello", "world"]', '["h","e","l","l","o"," ","w","o","r","l","d"]', 'Error'],
+    answer: 1,
+    explanation: '<strong>str.split()</strong> with no argument splits on any whitespace and removes it, returning a <strong>list of words</strong>: <code>[\'hello\', \'world\']</code>.'
+  },
+  {
+    id: 23, category: 'fundamentals',
+    text: 'What does the <code>yield</code> keyword do in a Python function?',
+    options: [
+      'Returns a value and terminates the function',
+      'Pauses the function and returns a value, turning it into a generator',
+      'Skips the current loop iteration',
+      'Raises a StopIteration exception immediately'
+    ],
+    answer: 1,
+    explanation: '<strong>yield</strong> suspends the function\'s state and returns a value to the caller. Next time the generator is iterated, execution resumes from right after the <code>yield</code>.'
+  },
+  {
+    id: 24, category: 'fundamentals',
+    text: 'Which of the following correctly creates a <em>set</em> and demonstrates its key property?',
+    options: [
+      's = {1,2,2,3} → s is {1,2,2,3}',
+      's = {1,2,2,3} → s is {1,2,3} because sets store only unique values',
+      's = {1,2,3} → s[0] returns 1',
+      's = {} creates an empty set'
+    ],
+    answer: 1,
+    explanation: '<strong>Sets</strong> automatically deduplicate values. <code>{1,2,2,3}</code> becomes <code>{1,2,3}</code>. Note: <code>{}</code> creates an empty <em>dict</em>, not a set — use <code>set()</code> for an empty set.'
+  },
+
+  // ── OOP (25-30) ──
+  {
+    id: 25, category: 'oop',
+    text: 'What is the purpose of the <code>__init__</code> method in a Python class?',
+    options: ['To destroy the object', 'To initialize instance attributes when an object is created', 'To define class-level methods', 'To import modules'],
+    answer: 1,
+    explanation: '<strong>__init__</strong> is the constructor. It runs automatically when a new object is instantiated, allowing you to set initial state.'
+  },
+  {
+    id: 26, category: 'oop',
+    text: 'What does the <code>self</code> parameter refer to in an instance method?',
+    options: ['The class itself', 'The current instance of the class', 'The parent class', 'A global variable'],
+    answer: 1,
+    explanation: '<strong>self</strong> is a reference to the <em>current object</em>. It allows instance methods to access and modify instance attributes.'
+  },
+  {
+    id: 27, category: 'oop',
+    text: 'How do you define a class <code>Dog</code> that inherits from <code>Animal</code>?',
+    options: ['class Dog -> Animal:', 'class Dog(Animal):', 'class Dog extends Animal:', 'class Dog inherits Animal:'],
+    answer: 1,
+    explanation: 'Python inheritance syntax: <strong>class ChildClass(ParentClass):</strong>. e.g. <code>class Dog(Animal):</code>.'
+  },
+  {
+    id: 28, category: 'oop',
+    text: 'What is method overriding?',
+    options: ['Defining a method with more parameters', 'Replacing a parent class method with a new implementation in the child class', 'Calling two methods at once', 'Deleting an inherited method'],
+    answer: 1,
+    explanation: '<strong>Method overriding</strong> allows a subclass to provide a specific implementation for a method already defined in its parent class.'
+  },
+  {
+    id: 29, category: 'oop',
+    text: 'What is polymorphism in OOP?',
+    options: [
+      'A class can only have one method',
+      'The ability of different objects to respond to the same interface in their own way',
+      'Making all methods private',
+      'Inheriting from multiple classes'
+    ],
+    answer: 1,
+    explanation: '<strong>Polymorphism</strong> means "many forms". Different classes can implement the same method name, and Python calls the appropriate version based on the object type.'
+  },
+  {
+    id: 30, category: 'oop',
+    text: 'Which of the following correctly describes <em>encapsulation</em>?',
+    options: [
+      'Making all methods public',
+      'Bundling data and methods together and restricting access to internals',
+      'Running multiple methods simultaneously',
+      'Copying a class'
+    ],
+    answer: 1,
+    explanation: '<strong>Encapsulation</strong> bundles data (attributes) and behavior (methods) into a single unit (class) and restricts direct access using name mangling (<code>_name</code>, <code>__name</code>).'
+  }
+];
+
+const TOTAL = QUESTIONS.length;
+const QUIZ_SECONDS = 45 * 60;
+
+// =====================================================
+//  STATE
+// =====================================================
+let currentUser  = null;
+let quizState    = null;
+let timerInterval= null;
+
+// =====================================================
+//  STORAGE HELPERS
+// =====================================================
+function getUsers() {
+  try { return JSON.parse(localStorage.getItem('pyquiz_users') || '{}'); }
+  catch { return {}; }
+}
+function saveUsers(u) { localStorage.setItem('pyquiz_users', JSON.stringify(u)); }
+function getSession() {
+  try { return JSON.parse(localStorage.getItem('pyquiz_session') || 'null'); }
+  catch { return null; }
+}
+function saveSession(u) { localStorage.setItem('pyquiz_session', u ? JSON.stringify(u) : 'null'); }
+function getUserHistory(email) {
+  try { return JSON.parse(localStorage.getItem('pyquiz_hist_' + email) || '[]'); }
+  catch { return []; }
+}
+function saveUserHistory(email, hist) {
+  localStorage.setItem('pyquiz_hist_' + email, JSON.stringify(hist));
+}
+
+// =====================================================
+//  PAGE ROUTING
+// =====================================================
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// =====================================================
+//  AUTH
+// =====================================================
+function doRegister() {
+  const name    = document.getElementById('reg-name').value.trim();
+  const email   = document.getElementById('reg-email').value.trim().toLowerCase();
+  const pass    = document.getElementById('reg-password').value;
+  const confirm = document.getElementById('reg-confirm').value;
+
+  const err  = document.getElementById('reg-error');
+  const succ = document.getElementById('reg-success');
+  err.classList.remove('show'); succ.classList.remove('show');
+
+  if (!name || !email || !pass) { showAlert(err, 'All fields are required.'); return; }
+  if (!email.includes('@')) { showAlert(err, 'Enter a valid email address.'); return; }
+  if (pass.length < 6) { showAlert(err, 'Password must be at least 6 characters.'); return; }
+  if (pass !== confirm) { showAlert(err, 'Passwords do not match.'); return; }
+
+  const users = getUsers();
+  if (users[email]) { showAlert(err, 'An account with this email already exists.'); return; }
+
+  users[email] = { name, email, password: btoa(pass), createdAt: new Date().toISOString() };
+  saveUsers(users);
+  showAlert(succ, '✅ Account created! You can now sign in.');
+  setTimeout(() => showPage('page-login'), 1500);
+}
+
+function doLogin() {
+  const email = document.getElementById('login-email').value.trim().toLowerCase();
+  const pass  = document.getElementById('login-password').value;
+  const err   = document.getElementById('login-error');
+  err.classList.remove('show');
+
+  if (!email || !pass) { showAlert(err, 'Please enter your email and password.'); return; }
+
+  const users = getUsers();
+  const user  = users[email];
+  if (!user || atob(user.password) !== pass) {
+    showAlert(err, 'Invalid email or password.'); return;
+  }
+
+  currentUser = user;
+  saveSession(user);
+  openDashboard();
+}
+
+function doLogout() {
+  currentUser = null;
+  saveSession(null);
+  stopTimer();
+  showPage('page-login');
+}
+
+// =====================================================
+//  DASHBOARD
+// =====================================================
+function openDashboard() {
+  const u = currentUser;
+  document.getElementById('dash-avatar').textContent = u.name.charAt(0).toUpperCase();
+  document.getElementById('dash-name').textContent   = u.name;
+  document.getElementById('dash-email').textContent  = u.email;
+  renderHistory();
+  showPage('page-dashboard');
+}
+
+function renderHistory() {
+  const hist = getUserHistory(currentUser.email);
+  const tbody= document.getElementById('history-body');
+  const table= document.getElementById('history-table');
+  const empty= document.getElementById('no-history');
+
+  // summary stats
+  document.getElementById('ds-attempts').textContent = hist.length;
+  if (hist.length > 0) {
+    const pcts   = hist.map(h => h.pct);
+    const best   = Math.max(...pcts);
+    const avg    = Math.round(pcts.reduce((a,b)=>a+b,0)/pcts.length);
+    const bestEntry = hist.find(h => h.pct === best);
+    document.getElementById('ds-best').textContent = best + '%';
+    document.getElementById('ds-avg').textContent  = avg  + '%';
+    document.getElementById('ds-best-correct').textContent = bestEntry.correct + '/' + TOTAL;
+    table.style.display = ''; empty.style.display = 'none';
+    tbody.innerHTML = '';
+    [...hist].reverse().forEach((h, idx) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td style="color:var(--text-muted)">${hist.length - idx}</td>
+        <td>${h.date}</td>
+        <td style="font-weight:700;color:${pctColor(h.pct)}">${h.pct}%</td>
+        <td style="color:var(--accent2)">${h.correct}</td>
+        <td style="color:var(--danger)">${h.wrong}</td>
+        <td style="color:var(--warning)">${h.skipped}</td>
+        <td style="font-family:monospace">${h.timeUsed}</td>
+        <td><span class="badge badge-${gradeBadgeClass(h.pct)}">${grade(h.pct)}</span></td>`;
+      tbody.appendChild(tr);
+    });
+  } else {
+    table.style.display = 'none'; empty.style.display = '';
+    document.getElementById('ds-best').textContent = '—';
+    document.getElementById('ds-avg').textContent  = '—';
+    document.getElementById('ds-best-correct').textContent = '—';
+  }
+}
+
+function goToDashboard() { openDashboard(); }
+
+// =====================================================
+//  QUIZ ENGINE
+// =====================================================
+function startQuiz() {
+  quizState = {
+    currentIdx : 0,
+    answers    : new Array(TOTAL).fill(null),  // null = unanswered
+    startTime  : Date.now(),
+    secondsLeft: QUIZ_SECONDS,
+    finished   : false
+  };
+  renderQuestion();
+  showPage('page-quiz');
+  startTimer();
+}
+
+function renderQuestion() {
+  const idx = quizState.currentIdx;
+  const q   = QUESTIONS[idx];
+
+  // progress
+  document.getElementById('q-progress').style.width = ((idx / TOTAL) * 100) + '%';
+  document.getElementById('q-number').textContent   = `Question ${idx+1} of ${TOTAL}`;
+  document.getElementById('q-counter').textContent  = `${idx+1} / ${TOTAL}`;
+
+  // category badge
+  const badge = document.getElementById('q-category-badge');
+  if (q.category === 'oop') {
+    badge.textContent = '🔷 OOP';
+    badge.className   = 'q-category-badge cat-oop';
+  } else {
+    badge.textContent = '🐍 Python Fundamentals';
+    badge.className   = 'q-category-badge cat-fundamentals';
+  }
+
+  document.getElementById('q-text').innerHTML = q.text;
+
+  const chosen = quizState.answers[idx];  // null | index
+
+  // options
+  const optContainer = document.getElementById('q-options');
+  optContainer.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.options.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'option' + (chosen !== null ? ' locked' : '');
+
+    if (chosen !== null) {
+      if (i === q.answer) div.classList.add('correct');
+      else if (i === chosen) div.classList.add('incorrect');
+    } else if (chosen === i) div.classList.add('selected');
+
+    div.innerHTML = `<span class="opt-letter">${letters[i]}</span><span>${opt}</span>`;
+    if (chosen === null) {
+      div.addEventListener('click', () => selectAnswer(i));
+    }
+    optContainer.appendChild(div);
+  });
+
+  // explanation
+  const expl = document.getElementById('q-explanation');
+  if (chosen !== null) {
+    expl.innerHTML = q.explanation;
+    expl.classList.add('show');
+  } else {
+    expl.classList.remove('show');
+  }
+
+  // nav buttons
+  document.getElementById('btn-prev').disabled = idx === 0;
+  const isLast = idx === TOTAL - 1;
+  const nextBtn = document.getElementById('btn-next');
+  if (isLast) {
+    nextBtn.textContent = '🏁 Submit Quiz';
+    nextBtn.className   = 'btn btn-success';
+  } else {
+    nextBtn.textContent = 'Next →';
+    nextBtn.className   = 'btn btn-primary';
+  }
+}
+
+function selectAnswer(optIdx) {
+  const idx = quizState.currentIdx;
+  if (quizState.answers[idx] !== null) return;
+  quizState.answers[idx] = optIdx;
+  renderQuestion();
+}
+
+function nextQuestion() {
+  if (quizState.currentIdx === TOTAL - 1) {
+    finishQuiz();
+  } else {
+    quizState.currentIdx++;
+    renderQuestion();
+  }
+}
+
+function prevQuestion() {
+  if (quizState.currentIdx > 0) {
+    quizState.currentIdx--;
+    renderQuestion();
+  }
+}
+
+function confirmExit() {
+  if (confirm('Are you sure you want to exit the quiz? Progress will be lost.')) {
+    stopTimer();
+    openDashboard();
+  }
+}
+
+// =====================================================
+//  TIMER
+// =====================================================
+function startTimer() {
+  stopTimer();
+  updateTimerDisplay(quizState.secondsLeft);
+  timerInterval = setInterval(() => {
+    quizState.secondsLeft--;
+    updateTimerDisplay(quizState.secondsLeft);
+    if (quizState.secondsLeft <= 0) {
+      stopTimer();
+      finishQuiz(true);
+    }
+  }, 1000);
+}
+
+function stopTimer() {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+}
+
+function updateTimerDisplay(s) {
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  document.getElementById('timer-display').textContent =
+    String(m).padStart(2,'0') + ':' + String(sec).padStart(2,'0');
+  const box = document.getElementById('timer-box');
+  if (s <= 300) box.classList.add('danger');
+  else box.classList.remove('danger');
+}
+
+// =====================================================
+//  FINISH & RESULTS
+// =====================================================
+function finishQuiz(timedOut = false) {
+  stopTimer();
+  quizState.finished = true;
+
+  const timeUsedSec = QUIZ_SECONDS - quizState.secondsLeft;
+  const mm = Math.floor(timeUsedSec / 60);
+  const ss = timeUsedSec % 60;
+  const timeStr = String(mm).padStart(2,'0') + ':' + String(ss).padStart(2,'0');
+
+  let correct=0, wrong=0, skipped=0;
+  quizState.answers.forEach((ans, i) => {
+    if (ans === null) skipped++;
+    else if (ans === QUESTIONS[i].answer) correct++;
+    else wrong++;
+  });
+
+  const pct = Math.round((correct / TOTAL) * 100);
+
+  // save to history
+  const histEntry = {
+    date   : new Date().toLocaleString(),
+    pct, correct, wrong, skipped,
+    timeUsed: timeStr
+  };
+  const hist = getUserHistory(currentUser.email);
+  hist.push(histEntry);
+  saveUserHistory(currentUser.email, hist);
+
+  // fill results UI
+  document.getElementById('res-pct').textContent     = pct + '%';
+  document.getElementById('res-correct').textContent  = correct;
+  document.getElementById('res-wrong').textContent    = wrong;
+  document.getElementById('res-skipped').textContent  = skipped;
+  document.getElementById('res-time').textContent     = timeStr;
+
+  const g = grade(pct);
+  const gb = document.getElementById('res-grade-badge');
+  gb.textContent = `Grade: ${g} — ${gradeMessage(pct)}`;
+  gb.style.background = gradeBgColor(pct);
+  gb.style.color = gradeFgColor(pct);
+
+  // animate arc
+  const circumference = 2 * Math.PI * 60; // ≈376.99
+  const offset = circumference * (1 - pct/100);
+  const arc = document.getElementById('score-arc');
+  arc.style.stroke = pct >= 70 ? 'var(--accent2)' : pct >= 50 ? 'var(--accent)' : 'var(--danger)';
+  setTimeout(() => { arc.style.strokeDashoffset = offset; }, 100);
+
+  showPage('page-results');
+}
+
+// =====================================================
+//  GRADING HELPERS
+// =====================================================
+function grade(pct) {
+  if (pct >= 90) return 'A+';
+  if (pct >= 80) return 'A';
+  if (pct >= 70) return 'B';
+  if (pct >= 60) return 'C';
+  if (pct >= 50) return 'D';
+  return 'F';
+}
+function gradeMessage(pct) {
+  if (pct >= 90) return 'Excellent! Python Master 🏆';
+  if (pct >= 80) return 'Great job! Very strong knowledge 🌟';
+  if (pct >= 70) return 'Good work! Solid understanding 👍';
+  if (pct >= 60) return 'Not bad — keep practising 📚';
+  if (pct >= 50) return 'Needs improvement — review the basics 🔄';
+  return 'Keep studying! You can do it 💪';
+}
+function gradeBgColor(pct) {
+  if (pct >= 70) return 'rgba(63,185,80,.18)';
+  if (pct >= 50) return 'rgba(88,166,255,.18)';
+  return 'rgba(248,81,73,.18)';
+}
+function gradeFgColor(pct) {
+  if (pct >= 70) return 'var(--accent2)';
+  if (pct >= 50) return 'var(--accent)';
+  return 'var(--danger)';
+}
+function pctColor(pct) {
+  if (pct >= 70) return 'var(--accent2)';
+  if (pct >= 50) return 'var(--accent)';
+  return 'var(--danger)';
+}
+function gradeBadgeClass(pct) {
+  if (pct >= 80) return 'a';
+  if (pct >= 65) return 'b';
+  if (pct >= 50) return 'c';
+  return 'f';
+}
+
+// =====================================================
+//  UTILS
+// =====================================================
+function showAlert(el, msg) {
+  el.textContent = msg;
+  el.classList.add('show');
+}
+
+// Enter key support
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    const activePage = document.querySelector('.page.active')?.id;
+    if (activePage === 'page-login')    doLogin();
+    if (activePage === 'page-register') doRegister();
+  }
+});
+
+// =====================================================
+//  BOOT
+// =====================================================
+window.addEventListener('load', () => {
+  document.getElementById('loader').style.display = 'none';
+  const sess = getSession();
+  if (sess) {
+    currentUser = sess;
+    openDashboard();
+  } else {
+    showPage('page-login');
+  }
+});
+</script>
+</body>
+</html>
